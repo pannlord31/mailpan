@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CustomMail - Email Sementara dengan Domain Kustom</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4a6cf7;
+            --primary-dark: #3a5ce5;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --bg-color: #f5f7ff;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #dee2e6;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .dark-theme {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #e2e8f0;
+            --border-color: #334155;
+            --gradient: linear-gradient(135deg, #1e3a8a 0%, #7e22ce 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo-icon {
+            background: var(--gradient);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .theme-toggle {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 4px 15px rgba(74, 108, 247, 0.3);
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 60px 20px;
+            border-radius: 20px;
+            background: var(--gradient);
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 16px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+
+        button {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(74, 108, 247, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 108, 247, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+
+        .email-display {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 25px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(74, 108, 247, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .email-text {
+            font-size: 18px;
+            font-weight: 600;
+            flex: 1;
+            color: var(--primary);
+        }
+
+        .inbox {
+            margin-top: 30px;
+        }
+
+        .email-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .email-item {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .email-item:hover {
+            background-color: rgba(74, 108, 247, 0.05);
+        }
+
+        .email-item.unread {
+            font-weight: 600;
+            background-color: rgba(74, 108, 247, 0.08);
+            border-left: 3px solid var(--primary);
+        }
+
+        .email-subject {
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+
+        .email-preview {
+            font-size: 14px;
+            color: var(--secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .email-detail {
+            display: none;
+            margin-top: 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, rgba(74, 108, 247, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border-color);
+            gap: 5px;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+            transition: all 0.3s;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab:hover {
+            background-color: rgba(74, 108, 247, 0.1);
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+            background-color: rgba(74, 108, 247, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px 0;
+            color: var(--secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--gradient);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--gradient);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .dns-config {
+            background: linear-gradient(135deg, rgba(74, 108, 247, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .dns-config code {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            display: block;
+            margin: 10px 0;
+            font-family: monospace;
+            border: 1px solid var(--border-color);
+        }
+
+        .dns-config ol {
+            margin-left: 20px;
+            margin-top: 15px;
+        }
+
+        .dns-config li {
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .email-display {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                border-radius: 8px;
+                margin-bottom: 5px;
+                border-bottom: none;
+                border-left: 3px solid transparent;
+            }
+            
+            .tab.active {
+                border-left: 3px solid var(--primary);
+                border-bottom: none;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification">Email berhasil disalin!</div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <span>CustomMail</span>
+            </div>
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+        
+        <section class="hero">
+            <h1>Email Sementara dengan Domain Kustom</h1>
+            <p>Buat alamat email sementara dengan domain markjelekbanget.my.id. Aman, pribadi, dan siap terima kode verifikasi!</p>
+        </section>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="emailsCreated">0</div>
+                <div class="stat-label">Email Dibuat</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="domainsActive">1</div>
+                <div class="stat-label">Domain Aktif</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="emailsReceived">3</div>
+                <div class="stat-label">Email Diterima</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="create">📧 Buat Email</div>
+            <div class="tab" data-tab="inbox">📥 Kotak Masuk</div>
+            <div class="tab" data-tab="domains">🌐 Domain Saya</div>
+            <div class="tab" data-tab="dns">⚙️ Konfigurasi DNS</div>
+            <div class="tab" data-tab="help">❓ Bantuan</div>
+        </div>
+        
+        <div class="tab-content active" id="create-tab">
+            <div class="card">
+                <h2><i class="fas fa-plus-circle"></i> Buat Email Baru</h2>
+                
+                <div class="form-group">
+                    <label for="username">Nama Pengguna:</label>
+                    <input type="text" id="username" placeholder="Masukkan nama pengguna">
+                    <small style="color: var(--secondary);">Kosongkan untuk generate otomatis</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="domain-select">Pilih Domain:</label>
+                    <select id="domain-select">
+                        <option value="markjelekbanget.my.id" selected>markjelekbanget.my.id</option>
+                        <option value="custom">Domain Kustom Lainnya</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="custom-domain-group" style="display: none;">
+                    <label for="custom-domain">Domain Kustom:</label>
+                    <input type="text" id="custom-domain" placeholder="Masukkan domain kustom Anda">
+                </div>
+                
+                <button id="generateEmailBtn">
+                    <i class="fas fa-envelope"></i> Buat Email
+                </button>
+                
+                <div class="email-display" id="emailDisplay" style="display: none;">
+                    <div class="email-text" id="emailText"></div>
+                    <button class="copy-btn" id="copyEmailBtn">
+                        <i class="fas fa-copy"></i> Salin
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="inbox-tab">
+            <div class="card">
+                <h2><i class="fas fa-inbox"></i> Kotak Masuk</h2>
+                <p id="inbox-info">Buat email terlebih dahulu untuk melihat pesan yang masuk.</p>
+                
+                <div class="email-list" id="emailList" style="display: none;">
+                    <!-- Email akan ditampilkan di sini secara dinamis -->
+                </div>
+                
+                <div class="email-detail" id="emailDetail">
+                    <!-- Detail email akan ditampilkan di sini -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="domains-tab">
+            <div class="card">
+                <h2><i class="fas fa-globe"></i> Domain Saya</h2>
+                <p>Domain utama: <strong>markjelekbanget.my.id</strong></p>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <label for="add-domain">Tambah Domain Baru:</label>
+                    <input type="text" id="add-domain" placeholder="Masukkan domain Anda">
+                </div>
+                
+                <button class="btn-secondary" id="addDomainBtn">
+                    <i class="fas fa-plus"></i> Tambah Domain
+                </button>
+                
+                <div id="domain-list" style="margin-top: 20px;">
+                    <h3>Domain Terdaftar:</h3>
+                    <ul id="registered-domains" style="list-style: none; padding: 0; margin-top: 10px;">
+                        <li style="padding: 10px; background: rgba(74, 108, 247, 0.1); border-radius: 5px; margin-bottom: 5px;">
+                            <i class="fas fa-check-circle" style="color: var(--success);"></i> 
+                            markjelekbanget.my.id (Default)
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="dns-tab">
+            <div class="card">
+                <h2><i class="fas fa-cogs"></i> Konfigurasi DNS untuk Email Sungguhan</h2>
+                
+                <div class="dns-config">
+                    <p>Untuk bisa menerima kode verifikasi sungguhan, setting DNS domain Anda dengan konfigurasi berikut:</p>
+                    
+                    <h3>MX Records (Email Routing):</h3>
+                    <code>
+                        Type: MX<br>
+                        Name: @<br>
+                        Value: route1.mx.cloudflare.net<br>
+                        Priority: 10<br>
+                        TTL: Auto
+                    </code>
+                    <code>
+                        Type: MX<br>
+                        Name: @<br>
+                        Value: route2.mx.cloudflare.net<br>
+                        Priority: 20<br>
+                        TTL: Auto
+                    </code>
+                    
+                    <h3>TXT Records (Verifikasi & Keamanan):</h3>
+                    <code>
+                        Type: TXT<br>
+                        Name: @<br>
+                        Value: "v=spf1 include:cloudflare.net ~all"<br>
+                        TTL: Auto
+                    </code>
+                    <code>
+                        Type: TXT<br>
+                        Name: _dmarc<br>
+                        Value: "v=DMARC1; p=none; rua=mailto:dmarc@markjelekbanget.my.id"<br>
+                        TTL: Auto
+                    </code>
+                    
+                    <h3>A Record (Website - Sudah Ada):</h3>
+                    <code>
+                        Type: A<br>
+                        Name: @<br>
+                        Value: 185.199.110.153<br>
+                        TTL: Auto
+                    </code>
+                    
+                    <p><strong>Langkah Implementasi:</strong></p>
+                    <ol>
+                        <li>Login ke <a href="https://dash.cloudflare.com" target="_blank">Cloudflare Dashboard</a></li>
+                        <li>Pilih domain <strong>markjelekbanget.my.id</strong></li>
+                        <li>Pergi ke section <strong>DNS</strong></li>
+                        <li>Tambahkan records di atas (kecuali A record yang sudah ada)</li>
+                        <li>Pergi ke <strong>Email</strong> → <strong>Email Routing</strong></li>
+                        <li>Setup destination address (email pribadi Anda)</li>
+                    </ol>
+                    
+                    <p style="margin-top: 15px; padding: 10px; background: rgba(40, 167, 69, 0.1); border-radius: 5px;">
+                        <i class="fas fa-check-circle" style="color: var(--success);"></i> 
+                        <strong>A Record sudah benar!</strong> Domain Anda sudah mengarah ke GitHub Pages.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="help-tab">
+            <div class="card">
+                <h2><i class="fas fa-question-circle"></i> Cara Menggunakan</h2>
+                <div class="form-group">
+                    <h3>📧 1. Buat Email Baru</h3>
+                    <p>Masukkan username atau biarkan kosong untuk generate otomatis. Pilih domain dan klik "Buat Email".</p>
+                    
+                    <h3>📋 2. Salin Email</h3>
+                    <p>Gunakan email yang telah dibuat untuk mendaftar di berbagai layanan.</p>
+                    
+                    <h3>📥 3. Cek Kotak Masuk</h3>
+                    <p>Pesan verifikasi akan muncul di kotak masuk. Klik untuk melihat detail pesan.</p>
+                    
+                    <h3>⚙️ 4. Setup DNS untuk Email Sungguhan</h3>
+                    <p>Ikuti petunjuk di tab "Konfigurasi DNS" untuk bisa menerima email sungguhan.</p>
+                    
+                    <h3>🌐 5. Tambah Domain</h3>
+                    <p>Anda bisa menambah domain kustom lainnya jika diperlukan.</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>CustomMail &copy; 2023 - Email Sementara dengan Domain markjelekbanget.my.id</p>
+            <p style="margin-top: 10px; font-size: 0.8rem; opacity: 0.7;">
+                DNS A Record: 185.199.110.153 (GitHub Pages) ✓
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Data untuk membuat nama acak yang natural
+        const syllables = ['ba', 'be', 'bi', 'bo', 'bu', 'ca', 'ce', 'ci', 'co', 'cu', 'da', 'de', 'di', 'do', 'du', 
+                          'fa', 'fe', 'fi', 'fo', 'fu', 'ga', 'ge', 'gi', 'go', 'gu', 'ha', 'he', 'hi', 'ho', 'hu',
+                          'ja', 'je', 'ji', 'jo', 'ju', 'ka', 'ke', 'ki', 'ko', 'ku', 'la', 'le', 'li', 'lo', 'lu',
+                          'ma', 'me', 'mi', 'mo', 'mu', 'na', 'ne', 'ni', 'no', 'nu', 'pa', 'pe', 'pi', 'po', 'pu',
+                          'ra', 're', 'ri', 'ro', 'ru', 'sa', 'se', 'si', 'so', 'su', 'ta', 'te', 'ti', 'to', 'tu',
+                          'va', 've', 'vi', 'vo', 'vu', 'wa', 'we', 'wi', 'wo', 'wu', 'ya', 'ye', 'yi', 'yo', 'yu',
+                          'za', 'ze', 'zi', 'zo', 'zu'];
+        
+        const numbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+        
+        // Data email contoh
+        const sampleEmails = [
+            {
+                id: 1,
+                from: "Google <no-reply@accounts.google.com>",
+                subject: "Verifikasi akun Google Anda",
+                preview: "Kode verifikasi Anda adalah: 748291",
+                body: "Halo,\n\nTerima kasih telah membuat akun Google. Kode verifikasi Anda adalah: 748291\n\nMasukkan kode ini untuk menyelesaikan proses verifikasi.\n\nSalam,\nTim Google",
+                date: "10 menit yang lalu",
+                read: false
+            },
+            {
+                id: 2,
+                from: "Facebook <security@facebook.com>",
+                subject: "Pemberitahuan keamanan",
+                preview: "Login baru terdeteksi dari perangkat yang tidak dikenal",
+                body: "Kami mendeteksi login baru ke akun Facebook Anda dari perangkat yang tidak dikenal. Jika ini adalah Anda, tidak perlu melakukan tindakan apapun. Jika bukan, harap segera ubah kata sandi Anda.",
+                date: "1 jam yang lalu",
+                read: false
+            },
+            {
+                id: 3,
+                from: "Amazon <no-reply@amazon.com>",
+                subject: "Pesanan Anda telah dikirim",
+                preview: "Pesanan #123-456789-101112 telah dikirim",
+                body: "Pesanan Anda dengan nomor #123-456789-101112 telah dikirim. Perkiraan tiba: 2-3 hari kerja.\n\nTerima kasih telah berbelanja di Amazon.",
+                date: "3 jam yang lalu",
+                read: true
+            }
+        ];
+        
+        // Statistik
+        let emailsCreated = 0;
+        let domainsActive = 1;
+        
+        // Fungsi untuk menghasilkan nama acak yang natural
+        function generateRandomName() {
+            let name = '';
+            const nameLength = Math.floor(Math.random() * 3) + 3; // 3-5 suku kata
+            
+            for (let i = 0; i < nameLength; i++) {
+                name += syllables[Math.floor(Math.random() * syllables.length)];
+            }
+            
+            // 30% kemungkinan menambahkan angka di akhir
+            if (Math.random() < 0.3) {
+                name += numbers[Math.floor(Math.random() * numbers.length)];
+            }
+            
+            return name;
+        }
+        
+        // Fungsi untuk menampilkan notifikasi
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Update statistik
+        function updateStats() {
+            document.getElementById('emailsCreated').textContent = emailsCreated;
+            document.getElementById('domainsActive').textContent = domainsActive;
+            document.getElementById('emailsReceived').textContent = sampleEmails.length;
+        }
+        
+        // DOM Elements
+        const themeToggle = document.getElementById('themeToggle');
+        const domainSelect = document.getElementById('domain-select');
+        const customDomainGroup = document.getElementById('custom-domain-group');
+        const customDomain = document.getElementById('custom-domain');
+        const generateEmailBtn = document.getElementById('generateEmailBtn');
+        const emailDisplay = document.getElementById('emailDisplay');
+        const emailText = document.getElementById('emailText');
+        const copyEmailBtn = document.getElementById('copyEmailBtn');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const inboxInfo = document.getElementById('inbox-info');
+        const emailList = document.getElementById('emailList');
+        const emailDetail = document.getElementById('emailDetail');
+        const addDomainBtn = document.getElementById('addDomainBtn');
+        const addDomainInput = document.getElementById('add-domain');
+        const registeredDomains = document.getElementById('registered-domains');
+        
+        // Event Listeners
+        domainSelect.addEventListener('change', function() {
+            if (this.value === 'custom') {
+                customDomainGroup.style.display = 'block';
+            } else {
+                customDomainGroup.style.display = 'none';
+            }
+        });
+        
+        generateEmailBtn.addEventListener('click', function() {
+            let username = document.getElementById('username').value.trim();
+            const selectedDomain = domainSelect.value;
+            let domain = selectedDomain === 'custom' ? customDomain.value.trim() : selectedDomain;
+            
+            if (!username) {
+                username = generateRandomName();
+                document.getElementById('username').value = username;
+            }
+            
+            if (!domain) {
+                alert('Silakan pilih atau masukkan domain');
+                return;
+            }
+            
+            // Validasi domain kustom
+            if (selectedDomain === 'custom') {
+                if (!isValidDomain(domain)) {
+                    alert('Format domain tidak valid. Contoh: contoh.com');
+                    return;
+                }
+            }
+            
+            const email = `${username}@${domain}`;
+            
+            // Tampilkan email
+            emailText.textContent = email;
+            emailDisplay.style.display = 'flex';
+            
+            // Update statistik
+            emailsCreated++;
+            updateStats();
+            
+            // Tampilkan tab inbox
+            document.querySelector('.tab[data-tab="inbox"]').click();
+            
+            // Tampilkan email contoh
+            displayEmails();
+            
+            showNotification('Email berhasil dibuat!');
+        });
+        
+        // Validasi domain
+        function isValidDomain(domain) {
+            const domainRegex = /^[a-zA-Z0-9][a-zA-Z0-9-]{1,61}[a-zA-Z0-9]\.[a-zA-Z]{2,}$/;
+            return domainRegex.test(domain);
+        }
+        
+        copyEmailBtn.addEventListener('click', function() {
+            const email = emailText.textContent;
+            
+            navigator.clipboard.writeText(email)
+                .then(() => {
+                    showNotification('Email berhasil disalin!');
+                })
+                .catch(err => {
+                    console.error('Gagal menyalin: ', err);
+                });
+        });
+        
+        // Tab functionality
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show active tab content
+                tabContents.forEach(content => content.classList.remove('active'));
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+        
+        // Function to display emails
+        function displayEmails() {
+            inboxInfo.style.display = 'none';
+            emailList.style.display = 'block';
+            emailList.innerHTML = '';
+            
+            sampleEmails.forEach(email => {
+                const emailItem = document.createElement('div');
+                emailItem.className = `email-item ${email.read ? '' : 'unread'}`;
+                emailItem.innerHTML = `
+                    <div class="email-subject">${email.subject}</div>
+                    <div class="email-preview">${email.preview}</div>
+                    <div style="font-size: 12px; color: var(--secondary); margin-top: 5px;">${email.date}</div>
+                `;
+                
+                emailItem.addEventListener('click', function() {
+                    showEmailDetail(email);
+                });
+                
+                emailList.appendChild(emailItem);
+            });
+        }
+        
+        // Function to show email detail
+        function showEmailDetail(email) {
+            emailDetail.style.display = 'block';
+            emailDetail.innerHTML = `
+                <h3>${email.subject}</h3>
+                <p><strong>Dari:</strong> ${email.from}</p>
+                <p><strong>Tanggal:</strong> ${email.date}</p>
+                <div style="margin-top: 15px; white-space: pre-line; background: var(--card-bg); padding: 15px; border-radius: 8px;">${email.body}</div>
+            `;
+            
+            // Mark as read
+            if (!email.read) {
+                email.read = true;
+                displayEmails(); // Refresh the list
+            }
+        }
+        
+        // Add domain functionality
+        addDomainBtn.addEventListener('click', function() {
+            const domain = addDomainInput.value.trim();
+            
+            if (!domain) {
+                alert('Silakan masukkan domain');
+                return;
+            }
+            
+            if (!isValidDomain(domain)) {
+                alert('Format domain tidak valid. Contoh: contoh.com');
+                return;
+            }
+            
+            // Add to domain list
+            const domainItem = document.createElement('li');
+            domainItem.style.padding = '10px';
+            domainItem.style.background = 'rgba(74, 108, 247, 0.1)';
+            domainItem.style.borderRadius = '5px';
+            domainItem.style.marginBottom = '5px';
+            domainItem.innerHTML = `
+                <i class="fas fa-check-circle" style="color: var(--success);"></i> 
+                ${domain}
+                <button class="btn-secondary" style="padding: 5px 10px; margin-left: 10px; float: right;">
+                    <i class="fas fa-trash"></i> Hapus
+                </button>
+            `;
+            
+            // Add delete functionality
+            domainItem.querySelector('button').addEventListener('click', function() {
+                domainItem.remove();
+                domainsActive--;
+                updateStats();
+                
+                // Also remove from select dropdown
+                const options = domainSelect.querySelectorAll('option');
+                options.forEach(option => {
+                    if (option.value === domain) {
+                        option.remove();
+                    }
+                });
+            });
+            
+            registeredDomains.appendChild(domainItem);
+            addDomainInput.value = '';
+            
+            // Add to domain select
+            const option = document.createElement('option');
+            option.value = domain;
+            option.textContent = domain;
+            domainSelect.insertBefore(option, domainSelect.lastChild);
+            
+            // Update statistik
+            domainsActive++;
+            updateStats();
+            
+            showNotification('Domain berhasil ditambahkan!');
+        });
+        
+        // Toggle tema gelap/terang
+        themeToggle.addEventListener('click', function() {
+            document.body.classList.toggle('dark-theme');
+            
+            if (document.body.classList.contains('dark-theme')) {
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                localStorage.setItem('theme', 'light');
+            }
+        });
+        
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-theme');
+            themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        }
+        
+        // Auto-generate email on page load dengan domain markjelekbanget.my.id
+        window.addEventListener('load', function() {
+            const username = generateRandomName();
+            document.getElementById('username').value = username;
+            updateStats();
+        });
+    </script>
+</body>
+</html>
